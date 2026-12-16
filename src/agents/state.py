@@ -17,4 +17,15 @@ class SecurityState(TypedDict):
     risk_metrics:Optional[Dict[str,Any]]
     verification_report:Optional[Dict[str,Any]]
 
-    
+    current_agent:str
+    agent_history:Annotated[List[str],operator.add]
+    evidence_chain:Annotated[List[str],operator.add]
+
+    verification_passed:bool
+    missing_evidence:List[str]
+    retry_count:int
+
+    final_assessment:str
+    confidence_score:float
+    status:Literal["pending","verifying","complete","needs_more_evidence","failed"]
+    created_at:datetime
