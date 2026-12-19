@@ -15,12 +15,12 @@ class Neo4jStore:
     def create_alert_node(self,alert_id:str,structured_data:Dict)->None:
         with self.driver.session() as session:
             session.run("""
-            MERGE (a:Alert {id: $alert_id})
+            MERGE (a:Alert {alert_id: $alert_id})
             SET a.title=$title,
             a.category=$category,
             a.severity=$severity,
             a.timestamp=$timestamp,
-            a.indicators=$indicators,
+            a.indicators=$indicators
             """, alert_id=alert_id,**structured_data)
 
     def create_threat_intel_node(self,intel_id:str,data:Dict)->None:
@@ -31,7 +31,7 @@ class Neo4jStore:
             t.source=$source,
             t.tlp=$tlp,
             t.description=$description,
-            t.confidence=$confidence,
+            t.confidence=$confidence
             """, intel_id=intel_id,**data)
 
     def link_alert_to_intel(self,alert_id:str,intel_id:str,relation_type:str="REFERENCES")->None:
