@@ -48,4 +48,26 @@ class Neo4jStore:
             SET as.ip_address=$ip_address
             """, asset_name=asset_name,ip_address=ip_address)
 
-    
+    def query_related_entities(self,alert_id:str)->List[Dict]:
+        with self.driver.session() as session:
+            result=session.run("""
+            MATCH (a:Alert {alert_id: $alert_id})-[r]->(related)
+            RETURN related, collect({type:type(r),target:labels(related)[0],properties:properties(related)}) as connections
+            """, alert_id=alert_id)
+            return [dict(record) for record in result]
+
+    def get_subgraph(self,alert_id:str,depth:int=2)->Dict:
+        with self.driver.session() as session:
+            result=session.run("""
+            MATCH (a:Alert {alert_id:$alert_id})
+            CALL apoc.path.subgraphAll(a,{maxLevel:$depth})
+            YIELD nodes,relationships
+            RETURN 
+            [n IN nodes | {id:id(n), labels:labels(n), props:properties(n)}] as nodes,
+            [r IN relationships | {start:id(startNode(r)), end:id(endNode(r)),type:type(r),props:properties(r)}] as relationships
+            """, alert_id=alert_id, depth=depth)
+            record=list(result)[0]
+            return {
+                "nodes":record["nodes"],
+                "relationships":record["relationships"]
+            }
