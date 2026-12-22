@@ -11,4 +11,23 @@ class RiskAssessmentNode(BaseNode):
         vulnerabilities=state.get("vulnerability_data",{})
         correlation=state.get("correlation_results",{})
 
+        severity=structured_alert.get("severity","medium")
+        cve_security=self._max_cve_severity(vulnerabilities.get("cve_details",[]))
+        exploitation_likelihood=vulnerabilities.get("exploitation_likelihood",0.5)
+        past_incidents_count=len(correlation.get("related_incidents",[]))
+
+        base_score=self._calculate_risk_score(
+            severity=severity,
+            cve_security=cve_security,
+            exploitation_likelihood=exploitation_likelihood,
+            similar_incidents=past_incidents_count
+        )
+
+        confidence_factors={
+            "indicator_match":self._indicator_match_confidence(state.get("indicators",[])),
+            "threat_intel_quality":threat_intel.get("overall_confidence",0.5),
+            "vulnerability_verified":self._verify_cve_existence(vulnerabilities),
+            "graph_evidence":len(correlation.get("graph_subgraph",{}).get("relationships",[]))
+        }
+
         
