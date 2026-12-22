@@ -30,4 +30,19 @@ class RiskAssessmentNode(BaseNode):
             "graph_evidence":len(correlation.get("graph_subgraph",{}).get("relationships",[]))
         }
 
-        
+        overall_confidence=self._weighted_average(confidence_factors)
+
+        return{
+            "risk_metrics":{
+                "overall_risk_score":base_score,
+                "severity_breakdown":{
+                    "alert_severity":severity,
+                    "vulnerability_severity":cve_security,
+                    "exploitation_risk":exploitation_likelihood
+                },
+                "confidence_factors":confidence_factors,
+                "overall_confidence":overall_confidence,
+                "recommendations":self._generate_recommendations(base_score,severity)
+            },
+            "current_agent":"verification"
+        }
