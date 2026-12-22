@@ -6,7 +6,7 @@ class RiskAssessmentNode(BaseNode):
         super().__init__(llm_client,"risk_assessment")
 
     async def execute(self,state:Dict)->Dict:
-        strcutured_alert=state.get("structured_alert",{})
+        structured_alert=state.get("structured_alert",{})
         threat_intel=state.get("threat_intel",{})
         vulnerabilities=state.get("vulnerability_data",{})
         correlation=state.get("correlation_results",{})
