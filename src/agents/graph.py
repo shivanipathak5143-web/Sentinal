@@ -40,3 +40,15 @@ def build_sentinal_graph():
     workflow.add_edge("correlation", "risk_assessment")
     workflow.add_edge("risk_assessment", "verification")
     
+def should_retry(state):
+    if state.get("verification_passed")==False and state.get("retry_count",0)<2:
+        return "retry_analysis"
+    return "end"
+
+    workflow.add_conditional_adges(
+        "verification",
+        should_retry,
+        {"retry_analysis":"alert_analysis","end":END}
+    )
+
+    return workflow.compile()
