@@ -56,4 +56,14 @@ async def trigger_investigation(alert:AlertSubmission)
      investigation_results[alert_id] = response
     
     return response
-    
+
+    @app.get("/investigation/{alert_id}", response_model=InvestigationResponse)
+async def get_investigation(alert_id: str):
+    """Get results of a completed investigation"""
+    if alert_id not in investigation_results:
+        return {"error": "Investigation not found"}
+    return investigation_results[alert_id]
+
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy", "model": settings.openai_model}
