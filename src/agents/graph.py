@@ -25,4 +25,18 @@ def build_sentinal_graph():
     vuln_node=VulnerabilityAnalysisNode(llm_client=None,graph_store=graph_store)
     risk_node = RiskAssessmentNode(llm_client=None)
     verification_node = VerificationNode(llm_client=None)
+
+    workflow.add_node("alert_analysis", alert_node)
+    workflow.add_node("threat_intelligence", threat_node)
+    workflow.add_node("vulnerability_analysis", vuln_node)
+    workflow.add_node("correlation", correlation_node)
+    workflow.add_node("risk_assessment", risk_node)
+    workflow.add_node("verification", verification_node)
+    
+    workflow.add_edge(START, "alert_analysis")
+    workflow.add_edge("alert_analysis", "threat_intelligence")
+    workflow.add_edge("threat_intelligence", "vulnerability_analysis")
+    workflow.add_edge("vulnerability_analysis", "correlation")
+    workflow.add_edge("correlation", "risk_assessment")
+    workflow.add_edge("risk_assessment", "verification")
     
