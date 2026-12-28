@@ -1,25 +1,29 @@
-from fastapi import FastAPI,BackgroundTasks
-from src.api.schemas import AlertSubmission,InvestigationResponse
+from fastapi import FastAPI, BackgroundTasks
+from src.api.schemas import AlertSubmission, InvestigationResponse
 from src.agents.graph import build_sentinel_graph
+from src.config import settings
 import uuid
 from datetime import datetime
-from typing import Dict,Any
+from typing import Dict, Any
 
-app=FastAPI(title="SentinalAI Security Investigation API")
+app = FastAPI(title="SentinelAI Security Investigation API")
 
-graph=build_sentinel_graph()
+# Initialize graph
+graph = build_sentinel_graph()
 
-investigation_results:Dict[str,InvestigationResponse]={}
+# In-memory results store (replace with Redis in production)
+investigation_results: Dict[str, InvestigationResponse] = {}
 
 @app.on_event("startup")
 async def startup_event():
-    print(f"SentinelAI API starting on {settings.api_host}:{settings_api_port}")
+    print(f"SentinelAI API starting on {settings.api_host}:{settings.api_port}")
 
-@app.post("/investigate",response_model=InvestigationResponse)
-async def trigger_investigation(alert:AlertSubmission)
-    alert_id=str(uuid.uuid4())
+@app.post("/investigate", response_model=InvestigationResponse)
+async def trigger_investigation(alert: AlertSubmission):
+    """Trigger a new security investigation"""
+    alert_id = str(uuid.uuid4())
     
-     initial_state = {
+    initial_state = {
         "alert_id": alert_id,
         "original_alert": alert.alert_title,
         "indicators": alert.indicators,
@@ -35,10 +39,12 @@ async def trigger_investigation(alert:AlertSubmission)
         "status": "investigating",
         "created_at": datetime.now()
     }
-
-     result = await graph.ainvoke(initial_state)
-
-     response = InvestigationResponse(
+    
+    # Run the graph asynchronously
+    result = await graph.ainvoke(initial_state)
+    
+    # Convert to response schema
+    response = InvestigationResponse(
         alert_id=result["alert_id"],
         status=result["status"],
         created_at=result["created_at"],
@@ -52,12 +58,13 @@ async def trigger_investigation(alert:AlertSubmission)
         final_assessment=result.get("final_assessment", ""),
         confidence=result.get("confidence_score", 0.5)
     )
-
-     investigation_results[alert_id] = response
+    
+    # Store result
+    investigation_results[alert_id] = response
     
     return response
 
-    @app.get("/investigation/{alert_id}", response_model=InvestigationResponse)
+@app.get("/investigation/{alert_id}", response_model=InvestigationResponse)
 async def get_investigation(alert_id: str):
     """Get results of a completed investigation"""
     if alert_id not in investigation_results:
